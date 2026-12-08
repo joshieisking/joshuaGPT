@@ -3,505 +3,659 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>JoshuaGPT - AI Solutions Portfolio</title>
-    <link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;500;600&family=Victor+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <title>Ask Josh: Joshua Ooi's interactive resume</title>
+    <meta name="color-scheme" content="light dark">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Geist+Mono:wght@400;500&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&family=Space+Grotesk:wght@400;500;600&display=swap" rel="stylesheet">
     <style>
-        * {
+        /* Colour tokens, shared with joshuaooi.com */
+        :root {
+            --bg: #F5F5F4;
+            --ink: #1C1917;
+            --body: #44403C;
+            --muted: #6B645E;
+            --rule: #E7E5E4;
+            --tile: #E7E5E4;
+            --accent: #A84A0C;
+            --field: color-mix(in srgb, var(--muted) 30%, var(--bg));
+            --surface: #FFFFFF;
+
+            --sans: "Space Grotesk", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+            --serif: "Source Serif 4", Georgia, "Times New Roman", serif;
+            --mono: "Geist Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+            --ease: cubic-bezier(.2, .8, .2, 1);
+            --column: 680px;
+            color-scheme: light;
+        }
+
+        @media (prefers-color-scheme: dark) {
+            :root {
+                --bg: #171412;
+                --ink: #FAFAF9;
+                --body: #D6D3D1;
+                --muted: #A8A29E;
+                --rule: #3A3532;
+                --tile: #211E1C;
+                --accent: #F0A35E;
+                --field: color-mix(in srgb, var(--muted) 28%, var(--bg));
+                --surface: #1E1B19;
+                color-scheme: dark;
+            }
+            .cover-image { filter: brightness(.92); }
+        }
+
+        *, *::before, *::after {
             margin: 0;
             padding: 0;
             box-sizing: border-box;
         }
 
+        html, body { height: 100%; }
+
         body {
-            font-family: "Open Sans", "Segoe UI", -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
-            background: #323232;
-            color: #ffffff;
-            height: 100vh;
+            font-family: var(--sans);
+            background: var(--bg);
+            color: var(--body);
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
             overflow: hidden;
+        }
+
+        ::selection { background: color-mix(in srgb, var(--accent) 25%, transparent); }
+
+        :focus-visible {
+            outline: 2px solid var(--accent);
+            outline-offset: 2px;
+            border-radius: 4px;
+        }
+
+        .sr-only {
+            position: absolute;
+            width: 1px; height: 1px;
+            overflow: hidden;
+            clip: rect(0 0 0 0);
+            white-space: nowrap;
         }
 
         .chat-container {
             display: flex;
             flex-direction: column;
             height: 100vh;
-            background: #323232;
+            height: 100dvh;
         }
 
+        .column {
+            width: 100%;
+            max-width: var(--column);
+            margin: 0 auto;
+            padding: 0 24px;
+        }
+
+        /* Header */
         .chat-header {
-            background: #323232;
-            padding: 12px 16px;
-            border-bottom: 1px solid #4a4a4a;
+            flex: none;
+            border-bottom: 1px solid var(--rule);
+        }
+
+        .chat-header .column {
+            height: 64px;
             display: flex;
-            justify-content: space-between;
             align-items: center;
+            justify-content: space-between;
+            gap: 16px;
         }
 
         .chat-title {
-            font-weight: 600;
+            display: flex;
+            align-items: baseline;
+            gap: 12px;
+            min-width: 0;
+        }
+
+        .chat-title h1 {
+            font-size: 17px;
+            font-weight: 500;
+            color: var(--ink);
+            letter-spacing: -0.005em;
+        }
+
+        .subtitle {
             font-size: 14px;
-            color: #ffffff;
-            display: flex;
-            align-items: center;
-            gap: 4px;
+            color: var(--muted);
+            white-space: nowrap;
         }
 
-        .chat-title::after {
-            content: ">";
-            color: #9a9b9f;
-            font-size: 12px;
-            margin-left: 2px;
+        .label {
+            font-family: var(--mono);
+            font-size: 11px;
+            line-height: 16px;
+            font-weight: 500;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            color: var(--muted);
+            white-space: nowrap;
         }
 
-        .header-actions {
-            display: flex;
-            gap: 8px;
+        .site-link {
+            font-family: var(--mono);
+            font-size: 13px;
+            color: var(--muted);
+            text-decoration: underline;
+            text-decoration-color: var(--rule);
+            text-underline-offset: 4px;
+            padding: 8px 0;
+            white-space: nowrap;
+            transition: color 150ms var(--ease), text-decoration-color 150ms var(--ease);
         }
 
-        .header-btn {
-            width: 24px;
-            height: 24px;
-            background: transparent;
-            border: none;
-            color: #9a9b9f;
-            cursor: pointer;
-            border-radius: 4px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
+        .site-link:hover {
+            color: var(--accent);
+            text-decoration-color: var(--accent);
         }
 
-        .header-btn:hover {
-            background: #404040;
-        }
-
+        /* Conversation */
         .chat-messages {
             flex: 1;
             overflow-y: auto;
-            background: #323232;
+            padding: 40px 0 24px;
+            scroll-padding-top: 24px;
         }
 
         .message {
-            padding: 16px 24px;
-            opacity: 0;
-            animation: fadeIn 0.5s ease-in-out forwards;
+            max-width: var(--column);
+            margin: 0 auto;
+            padding: 0 24px;
+            animation: fadeIn 240ms var(--ease) both;
         }
+
+        .message + .message { margin-top: 12px; }
+        .message.assistant { margin-top: 32px; margin-bottom: 8px; }
+        .message.assistant + .message.user,
+        
 
         .message.user {
             display: flex;
             justify-content: flex-end;
-            padding: 8px 24px;
         }
 
         .message.user .message-bubble {
-            background: #2f2f2f;
-            border-radius: 18px;
-            padding: 12px 16px;
-            max-width: 70%;
-            color: #ffffff;
+            background: var(--tile);
+            color: var(--ink);
+            border-radius: 16px 16px 4px 16px;
+            padding: 10px 16px;
+            max-width: min(80%, 480px);
             font-size: 16px;
-            line-height: 1.5;
+            line-height: 24px;
+            overflow-wrap: anywhere;
+            white-space: pre-line;
         }
 
-        .message.assistant {
+        .message.user .message-bubble:has(.pdf-attachment) {
+            background: none;
+            padding: 0;
+            white-space: normal;
+        }
+
+        .speaker {
             display: block;
-            padding: 16px 24px;
+            margin-bottom: 12px;
         }
 
-        .message.assistant .message-content {
-            max-width: 700px;
-            margin: 0 auto;
-            color: #ffffff;
-            font-size: 16px;
-            line-height: 1.6;
+        /* Answer prose */
+        .message-content {
+            color: var(--body);
         }
 
         .message-content h3 {
-            color: #ffffff;
-            margin-bottom: 12px;
-            font-size: 18px;
+            font-family: var(--sans);
+            color: var(--ink);
+            font-size: 22px;
+            line-height: 30px;
             font-weight: 600;
+            letter-spacing: -0.01em;
+            margin-bottom: 14px;
         }
 
-        .message-content p {
-            margin-bottom: 16px;
+        .message-content h3:not(:first-child) {
+            margin-top: 36px;
+        }
+
+        .message-content p,
+        .message-content li {
+            font-family: var(--serif);
+            font-size: 18px;
+            line-height: 30px;
+        }
+
+        .message-content p { margin-bottom: 18px; }
+        .message-content p:last-child { margin-bottom: 0; }
+        .message-content p.aside {
+            font-family: var(--mono);
+            font-size: 12px;
+            line-height: 18px;
+            letter-spacing: 0.02em;
+            color: var(--muted);
+            margin-top: 24px;
+        }
+
+        .message-content strong {
+            color: var(--ink);
+            font-weight: 600;
         }
 
         .message-content ul {
-            margin-left: 20px;
-            margin-bottom: 16px;
+            margin: 0 0 18px 22px;
         }
 
-        .message-content li {
-            margin-bottom: 6px;
+        .message-content li { margin-bottom: 6px; }
+        .message-content li::marker { color: var(--muted); }
+
+        .message-content a {
+            color: var(--ink);
+            text-decoration: underline;
+            text-decoration-thickness: 1px;
+            text-decoration-color: var(--field);
+            text-underline-offset: 4px;
+            transition: color 150ms var(--ease), text-decoration-color 150ms var(--ease);
         }
 
-        .question-buttons {
-            display: flex;
-            flex-wrap: wrap;
-            gap: 8px;
-            margin: 20px 0;
-            padding: 0 24px;
-            justify-content: center;
+        .message-content a:hover {
+            color: var(--accent);
+            text-decoration-color: var(--accent);
         }
 
-        .question-btn {
-            background: rgba(255, 255, 255, 0.05);
-            color: #ffffff;
-            border: 1px solid rgba(255, 255, 255, 0.1);
-            padding: 8px 16px;
-            border-radius: 20px;
-            cursor: pointer;
-            font-size: 13px;
-            font-weight: 400;
-            font-family: "Segoe UI", "Open Sans", -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
-            transition: all 0.2s ease;
-            flex: 1;
-            min-width: 200px;
-            max-width: 300px;
-            text-align: center;
+        .message-content .rule {
+            border: none;
+            border-top: 1px solid var(--rule);
+            margin: 28px 0;
         }
 
-        .question-btn:hover {
-            background: rgba(255, 255, 255, 0.1);
-            border-color: rgba(255, 255, 255, 0.2);
-        }
-
-        .question-btn:active {
-            transform: translateY(1px);
-        }
-
-        .typing-indicator {
-            display: none;
-            padding: 16px 24px;
-            align-items: center;
-            gap: 8px;
-            font-style: italic;
-            color: #9a9b9f;
-        }
-
-        .typing-indicator .message-content {
-            max-width: 700px;
-            margin: 0 auto;
-        }
-
-        .typing-dots {
-            display: flex;
-            gap: 4px;
-        }
-
-        .typing-dot {
-            width: 6px;
-            height: 6px;
-            background: #9a9b9f;
-            border-radius: 50%;
-            animation: typingBounce 1.4s infinite;
-        }
-
-        .typing-dot:nth-child(2) {
-            animation-delay: 0.2s;
-        }
-
-        .typing-dot:nth-child(3) {
-            animation-delay: 0.4s;
+        /* Project cards, framed like joshuaooi.com covers */
+        .project-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 28px 24px;
+            margin: 20px 0 32px;
         }
 
         .project-showcase {
-            background: #2f2f2f;
-            border: 1px solid #4a4a4a;
-            border-radius: 8px;
-            padding: 16px;
-            margin: 16px 0;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            min-width: 0;
+        }
+
+        .cover-frame {
+            background: var(--tile);
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 10px;
+            overflow: hidden;
+        }
+
+        .cover-image {
+            display: block;
+            width: 100%;
+            height: auto;
+            aspect-ratio: 16 / 10;
+            object-fit: cover;
+            object-position: top;
+            border-radius: 6px;
+            box-shadow: 0 1px 2px rgb(0 0 0 / .06), 0 12px 32px -12px rgb(0 0 0 / .18);
         }
 
         .project-title {
-            color: #ffffff;
-            font-weight: 600;
-            margin-bottom: 8px;
-        }
-
-        .project-link {
-            color: #6ea8ff;
-            text-decoration: none;
+            font-family: var(--sans);
+            font-size: 17px;
+            line-height: 24px;
             font-weight: 500;
+            color: var(--ink);
         }
 
-        .project-link:hover {
-            text-decoration: underline;
+        .message-content .project-desc {
+            font-family: var(--sans);
+            font-size: 15px;
+            line-height: 22px;
+            margin: 0;
         }
 
         .tech-tags {
             display: flex;
             flex-wrap: wrap;
-            gap: 6px;
-            margin: 8px 0;
-        }
-
-        .tech-tag {
-            background: #4a4a4a;
-            color: #ffffff;
-            padding: 4px 8px;
-            border-radius: 12px;
+            font-family: var(--mono);
             font-size: 12px;
+            line-height: 18px;
+            color: var(--muted);
         }
 
+        .tech-tag { white-space: nowrap; }
+
+        .tech-tag:not(:last-child)::after {
+            content: "\00B7";
+            padding: 0 8px;
+        }
+
+        .message-content .project-showcase .project-link {
+            align-self: flex-start;
+            margin-top: 6px;
+            font-family: var(--sans);
+            font-size: 14px;
+            line-height: 20px;
+            font-weight: 500;
+            padding: 4px 0;
+        }
+
+        /* Attached resume, first message */
         .pdf-attachment {
-            background: #2f2f2f;
-            border: 1px solid #4a4a4a;
-            border-radius: 8px;
-            padding: 12px 16px;
-            margin: 12px 0;
             display: flex;
             align-items: center;
             gap: 12px;
-            max-width: 300px;
+            padding: 10px 16px 10px 10px;
+            border: 1px solid var(--field);
+            border-radius: 12px;
+            background: var(--bg);
         }
 
         .pdf-icon {
-            width: 32px;
-            height: 32px;
-            background: #dc2626;
-            border-radius: 6px;
+            width: 36px;
+            height: 44px;
+            flex: none;
+            border-radius: 4px;
+            background: var(--tile);
             display: flex;
-            align-items: center;
+            align-items: flex-end;
             justify-content: center;
-            color: white;
-            font-weight: bold;
-            font-size: 12px;
-            flex-shrink: 0;
-        }
-
-        .pdf-info {
-            flex: 1;
+            padding-bottom: 6px;
+            font-family: var(--mono);
+            font-size: 10px;
+            font-weight: 500;
+            letter-spacing: 0.06em;
+            color: var(--muted);
         }
 
         .pdf-name {
-            font-weight: 600;
-            color: #ffffff;
-            font-size: 14px;
-            margin-bottom: 2px;
+            font-size: 15px;
+            line-height: 20px;
+            font-weight: 500;
+            color: var(--ink);
         }
 
         .pdf-type {
-            color: #9a9b9f;
-            font-size: 12px;
+            font-family: var(--mono);
+            font-size: 11px;
+            letter-spacing: 0.08em;
+            color: var(--muted);
         }
 
+        /* Typing indicator */
+        .typing-indicator {
+            max-width: var(--column);
+            margin: 32px auto 8px;
+            padding: 0 24px;
+            animation: fadeIn 240ms var(--ease) both;
+        }
+
+        .typing-dots {
+            display: flex;
+            gap: 6px;
+            height: 30px;
+            align-items: center;
+        }
+
+        .typing-dot {
+            width: 6px;
+            height: 6px;
+            background: var(--muted);
+            border-radius: 50%;
+            animation: pulse 1.2s ease-in-out infinite;
+        }
+
+        .typing-dot:nth-child(2) { animation-delay: .15s; }
+        .typing-dot:nth-child(3) { animation-delay: .3s; }
+
+        /* Suggested questions, docked above the text box so they're always in view */
+        .question-dock {
+            margin-bottom: 10px;
+        }
+
+        .question-dock .label {
+            display: block;
+            margin-bottom: 8px;
+        }
+
+        .question-list {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        @media (max-width: 640px) {
+            .question-list {
+            flex-wrap: nowrap;
+            overflow-x: auto;
+            scrollbar-width: none;
+            padding-bottom: 2px;
+            -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 32px), transparent);
+            mask-image: linear-gradient(to right, #000 calc(100% - 32px), transparent);
+            }
+        }
+
+        .question-list::-webkit-scrollbar { display: none; }
+
+        .question-list .done {
+            font-family: var(--sans);
+            font-size: 15px;
+            line-height: 20px;
+            color: var(--muted);
+            padding: 9px 0;
+            white-space: nowrap;
+        }
+
+        .question-list .done a { color: var(--ink); }
+
+        .question-btn {
+            font-family: var(--sans);
+            font-size: 14px;
+            line-height: 20px;
+            text-align: left;
+            color: var(--ink);
+            background: transparent;
+            border: 1px solid var(--field);
+            border-radius: 999px;
+            padding: 7px 14px;
+            white-space: nowrap;
+            flex: none;
+            cursor: pointer;
+            transition: color 150ms var(--ease), border-color 150ms var(--ease), background-color 150ms var(--ease);
+        }
+
+        .question-btn:hover {
+            color: var(--accent);
+            border-color: var(--accent);
+        }
+
+        .question-btn:active {
+            background: color-mix(in srgb, var(--accent) 8%, transparent);
+        }
+
+        .question-btn:focus-visible { border-radius: 999px; }
+
+        .question-btn:disabled { opacity: .45; cursor: default; }
+        .question-btn:disabled:hover { color: var(--ink); border-color: var(--field); }
+
+        /* Composer */
         .chat-input-container {
-            background: #323232;
-            padding: 16px 24px 24px;
+            flex: none;
+            padding: 12px 0 16px;
+            background: var(--bg);
         }
 
         .input-wrapper {
-            position: relative;
-            max-width: 700px;
-            margin: 0 auto;
-            background: #2f2f2f;
-            border: 1px solid #4a4a4a;
-            border-radius: 24px;
-            overflow: hidden;
+            display: flex;
+            align-items: flex-end;
+            gap: 8px;
+            background: var(--surface);
+            border: 1px solid var(--field);
+            border-radius: 14px;
+            padding: 6px 6px 6px 16px;
+            transition: border-color 150ms var(--ease);
+        }
+
+        .input-wrapper:focus-within {
+            border-color: var(--accent);
         }
 
         .chat-input {
+            flex: 1;
+            min-width: 0;
             background: transparent;
             border: none;
-            padding: 16px 20px 8px 20px;
-            color: #ffffff;
-            font-size: 16px;
-            width: 100%;
             outline: none;
             resize: none;
-            font-family: "Segoe UI", "Open Sans", -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+            color: var(--ink);
+            font-family: var(--sans);
+            font-size: 16px;
+            line-height: 24px;
+            padding: 8px 0;
+            max-height: 144px;
         }
 
-        .chat-input::placeholder {
-            color: #9a9b9f;
+        .chat-input::placeholder { color: var(--muted); }
+
+        .chat-input:placeholder-shown {
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
         }
 
-        .chat-input:focus {
-            outline: none;
-        }
-
-        .input-controls {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            padding: 8px 16px 12px 16px;
-        }
-
-        .input-buttons-left {
-            display: flex;
-            gap: 8px;
-            align-items: center;
-        }
-
-        .input-buttons-right {
-            display: flex;
-            gap: 8px;
-            align-items: center;
-        }
-
-        .input-btn {
-            width: 24px;
-            height: 24px;
-            background: transparent;
+        .send-btn {
+            flex: none;
+            width: 40px;
+            height: 40px;
             border: none;
-            color: #9a9b9f;
-            cursor: pointer;
-            border-radius: 4px;
+            border-radius: 10px;
+            background: var(--ink);
+            color: var(--bg);
             display: flex;
             align-items: center;
             justify-content: center;
+            cursor: pointer;
+            transition: background-color 150ms var(--ease), color 150ms var(--ease);
         }
 
-        .input-btn:hover {
-            background: #404040;
-            color: #ffffff;
+        .send-btn:hover:not(:disabled) { background: var(--accent); }
+
+        .send-btn:disabled {
+            background: var(--tile);
+            color: var(--muted);
+            cursor: default;
         }
 
-        .input-model-label {
-            color: #9a9b9f;
-            font-size: 12px;
-            font-weight: 500;
-            padding: 4px 8px;
-            border-radius: 4px;
-            background: rgba(255, 255, 255, 0.05);
-        }
-
-        .audio-btn {
-            background: #ffffff;
-            color: #323232;
-            border-radius: 50%;
-            width: 32px;
-            height: 32px;
-        }
-
-        .audio-btn:hover {
-            background: #f0f0f0;
+        .composer-note {
+            display: block;
+            margin-top: 10px;
+            text-align: center;
+            white-space: normal;
+            letter-spacing: 0.04em;
+            text-transform: none;
+            font-size: 11px;
         }
 
         @keyframes fadeIn {
-            from { opacity: 0; transform: translateY(10px); }
-            to { opacity: 1; transform: translateY(0); }
+            from { opacity: 0; transform: translateY(4px); }
+            to { opacity: 1; transform: none; }
         }
 
-        @keyframes typingBounce {
-            0%, 60%, 100% { transform: translateY(0); }
-            30% { transform: translateY(-4px); }
+        @keyframes pulse {
+            0%, 80%, 100% { opacity: .3; }
+            40% { opacity: 1; }
         }
 
-        /* Print Styles */
+        @media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after {
+                animation-duration: 1ms !important;
+                animation-iteration-count: 1 !important;
+                transition: none !important;
+            }
+            .typing-dot { opacity: .6; }
+        }
+
+        /* Mobile */
+        @media (max-width: 640px) {
+            .column,
+            .message,
+            .typing-indicator { padding-left: 16px; padding-right: 16px; }
+
+            .chat-header .column { height: 56px; }
+            .chat-messages { padding-top: 28px; }
+
+            .message-content h3 { font-size: 20px; line-height: 28px; }
+            .message-content p,
+            .message-content li { font-size: 17px; line-height: 28px; }
+
+            .project-grid { grid-template-columns: 1fr; gap: 28px; }
+            .cover-frame { padding: 16px; }
+
+
+            .chat-input-container { padding: 8px 0 12px; }
+            .composer-note { margin-top: 8px; }
+        }
+
+        @media (max-width: 380px) {
+            .chat-title { gap: 8px; }
+            .chat-title .subtitle { font-size: 13px; }
+            .site-link { font-size: 12px; }
+        }
+
+        @media (max-width: 350px) {
+            .chat-title .subtitle { display: none; }
+        }
+
+        /* Print */
         @media print {
-            body { background: white; color: black; }
-            .chat-container { background: white; }
-            .chat-header { background: #f0f0f0; color: black; }
-            .message.user .message-bubble { background: #f8f9fa; color: black; border: 1px solid #ddd; }
-            .question-btn { background: black; color: white; }
-            .project-showcase { background: #f8f9fa; color: black; border: 1px solid #ddd; }
-        }
-
-        /* Mobile Responsive */
-        @media (max-width: 768px) {
-            .chat-messages { 
-                padding: 0;
-            }
-            
-            .message {
-                padding: 12px 16px;
-            }
-            
-            .message.user {
-                padding: 8px 16px;
-            }
-            
-            .message.assistant {
-                padding: 16px 16px;
-            }
-            
-            .question-buttons { 
-                flex-direction: column; 
-                padding: 0 16px;
-                gap: 8px;
-            }
-            
-            .question-btn { 
-                font-size: 14px; 
-                padding: 12px 16px;
-                min-width: auto;
-                max-width: none;
-            }
-            
-            .chat-input-container { 
-                padding: 12px 16px 16px; 
-            }
-            
-            .chat-input {
-                font-size: 16px;
-                padding: 10px 16px;
-            }
-            
-            .input-controls {
-                padding: 6px 12px;
-            }
-            
-            .input-btn { 
-                width: 28px; 
-                height: 28px; 
-            }
+            :root { --bg: #fff; --ink: #000; --body: #222; --muted: #555; --rule: #ccc; --tile: #eee; }
+            body, .chat-container { height: auto; overflow: visible; }
+            .chat-messages { overflow: visible; }
+            .chat-input-container, .typing-indicator { display: none; }
+            .message { animation: none; }
+            .project-showcase { break-inside: avoid; }
         }
     </style>
 </head>
 <body>
     <div class="chat-container">
-        <div class="chat-header">
-            <div class="chat-title">JoshuaGPT</div>
-            <div class="header-actions">
-                <button class="header-btn" title="Share">
-                    <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
-                        <path d="M18 16.08c-.76 0-1.44.3-1.96.77L8.91 12.7c.05-.23.09-.46.09-.7s-.04-.47-.09-.7l7.05-4.11c.54.5 1.25.81 2.04.81 1.66 0 3-1.34 3-3s-1.34-3-3-3-3 1.34-3 3c0 .24.04.47.09.7L8.04 9.81C7.5 9.31 6.79 9 6 9c-1.66 0-3 1.34-3 3s1.34 3 3 3c.79 0 1.50-.31 2.04-.81l7.12 4.16c-.05.21-.08.43-.08.65 0 1.61 1.31 2.92 2.92 2.92s2.92-1.31 2.92-2.92-1.31-2.92-2.92-2.92z"/>
-                    </svg>
-                </button>
-                <button class="header-btn" title="More options">
-                    <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
-                        <path d="M12 8c1.1 0 2-.9 2-2s-.9-2-2-2-2 .9-2 2 .9 2 2 2zm0 2c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2zm0 6c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2z"/>
-                    </svg>
-                </button>
+        <header class="chat-header">
+            <div class="column">
+                <div class="chat-title">
+                    <h1>Ask Josh</h1>
+                    <span class="subtitle">an interactive resume</span>
+                </div>
+                <a class="site-link" href="https://joshuaooi.com">joshuaooi.com</a>
             </div>
-        </div>
+        </header>
 
-        <div class="chat-messages" id="chatMessages">
+        <main class="chat-messages" id="chatMessages" role="log" aria-live="polite" aria-label="Conversation">
             <!-- Messages will be added here dynamically -->
-        </div>
+        </main>
 
         <div class="chat-input-container">
-            <div class="input-wrapper">
-                <textarea class="chat-input" placeholder="Ask anything about Joshua's experience..." rows="1" disabled></textarea>
-                <div class="input-controls">
-                    <div class="input-buttons-left">
-                        <button class="input-btn" title="Attach file">
-                            <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
-                                <path d="M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z"/>
-                            </svg>
-                        </button>
-                        <span class="input-model-label">4o</span>
-                    </div>
-                    <div class="input-buttons-right">
-                        <button class="input-btn" title="Voice input">
-                            <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
-                                <path d="M12 14c1.66 0 2.99-1.34 2.99-3L15 5c0-1.66-1.34-3-3-3S9 3.34 9 5v6c0 1.66 1.34 3 3 3zm5.3-3c0 3-2.54 5.1-5.3 5.1S6.7 14 6.7 11H5c0 3.41 2.72 6.23 6 6.72V21h2v-3.28c3.28-.48 6-3.3 6-6.72h-1.7z"/>
-                            </svg>
-                        </button>
-                        <button class="input-btn audio-btn" title="Audio mode">
-                            <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor">
-                                <rect x="4" y="8" width="2" height="8" rx="1"/>
-                                <rect x="8" y="6" width="2" height="12" rx="1"/>
-                                <rect x="12" y="4" width="2" height="16" rx="1"/>
-                                <rect x="16" y="6" width="2" height="12" rx="1"/>
-                                <rect x="20" y="8" width="2" height="8" rx="1"/>
-                            </svg>
-                        </button>
-                    </div>
+            <form class="column" id="composer" autocomplete="off">
+                <div class="question-dock" role="group" aria-labelledby="suggestedLabel">
+                    <span class="label" id="suggestedLabel">Suggested questions</span>
+                    <div class="question-list" id="questionList"></div>
                 </div>
-            </div>
+                <label for="chatInput" class="sr-only">Ask a question about Joshua</label>
+                <div class="input-wrapper">
+                    <textarea class="chat-input" id="chatInput" placeholder="Or type a question…" rows="1"></textarea>
+                    <button type="submit" class="send-btn" id="sendBtn" aria-label="Send" disabled>
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <path d="M12 19V5M5 12l7-7 7 7"/>
+                        </svg>
+                    </button>
+                </div>
+                <span class="label composer-note">Scripted answers, no model behind this.</span>
+            </form>
         </div>
     </div>
 
@@ -510,194 +664,150 @@
         const initialMessages = [
             {
                 type: 'user',
-                content: `<div class="pdf-attachment">
-                    <div class="pdf-icon">PDF</div>
-                    <div class="pdf-info">
-                        <div class="pdf-name">Joshua Resume.pdf</div>
-                        <div class="pdf-type">PDF</div>
-                    </div>
-                </div>`
-            },
-            {
-                type: 'user', 
-                content: `Tell me about Joshua Ooi's background and why he'd be perfect for a Solutions Engineer role at an AI company.`
+                content: `Tell me about Joshua's background.`
             },
             {
                 type: 'assistant',
-                content: `<h3>🚀 Solutions Engineering Expert | Asia-Pacific Presales Leader</h3>
-                
-                <p>Joshua brings the perfect combination for an AI company's Asian expansion:</p>
-                
-                <p><strong>🏢 Enterprise Scale:</strong> 10+ years closing multi-million dollar deals across Asia, including Singapore's entire public healthcare transformation (50,000+ employees).</p>
-                
-                <p><strong>🤖 AI Innovation:</strong> Hands-on AI practitioner who builds production applications - created AI-powered training platforms and full-stack tools using cutting-edge tech across all modalities.</p>
-                
-                <p><strong>🌏 Regional Leadership:</strong> Currently manages solution advisory teams across Malaysia, Singapore, India, and Japan - comprehensive coverage of an AI company's key Asian growth markets.</p>
-                
-                <p><strong>🎯 Growth Builder:</strong> Gravitates toward building from zero - startup founder, employee #1 roles, first Solution Advisor for Dayforce Asia.</p>
-                
-                <p>Ready to explore his experience? Ask me anything!</p>`
+                content: `<p>I lead enterprise pre-sales across Asia at Dayforce. I joined in 2021 as the region's first pre-sales hire and built the function from there. Before that I was at SAP SuccessFactors and PageUp, co-founded an EdTech startup, and started out in corporate strategy at Sunway.</p>
+                <p>I've worked on multi-million dollar enterprise deals across Asia since 2015, including all three of Singapore's public healthcare clusters (50,000+ employees).</p>
+                <p>I'm not a developer by training, but I build software with AI to stay honest about what it can do. One of those apps is on the Mac App Store.</p>
+                <p class="aside">This is a scripted walkthrough, not a live model. Pick a question below.</p>`
             }
         ];
 
-        // Question and answer database - Streamlined to 5 core questions
+        // Question and answer database
         const questions = [
             {
-                id: 'manager-to-ic',
-                text: 'What draws him to hands-on customer work vs team leadership?',
-                response: `<h3>🚀 Growth-Oriented Builder</h3>
-
-                <p>Joshua gravitates toward businesses that are building and growing, not just maintaining established operations.</p>
-
-                <p><strong>📈 Track Record:</strong> Consistently chooses building over maintaining - from startup founder to employee #1 roles to pioneering Dayforce's Asia expansion.</p>
-
-                <p><strong>🎯 Why Customer-Facing Appeals:</strong><br>
-                💡 Direct impact on cutting-edge AI adoption<br>
-                🤝 Hands-on enterprise AI adoption at the customer interface<br>
-                🚀 Building where real innovation happens vs. managing from distance</p>
-
-                <p><strong>⏰ Perfect Timing:</strong> An AI company's growth stage = exactly where he thrives.</p>`
-            },
-            {
                 id: 'ai-experience',
-                text: 'Show me his AI experience and technical innovation',
-                response: `<h3>🤖 AI Experience and Technical Innovation</h3>
-                
-                <p>Joshua learns AI by building with it. He's not a developer by training, but he ships real software with AI as a co-builder.</p>
-                
-                <h3 style="margin-top: 24px;">🛠️ Live Projects</h3>
-                
-                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin: 20px 0;">
-                
+                text: 'What have you built with AI?',
+                response: `<h3>What I've built</h3>
+                <p>I learn AI by building with it. I'm not a developer by training; I ship real software with Claude and Codex as co-builders.</p>
+                <div class="project-grid">
                     <div class="project-showcase">
-                        <div class="project-title">🖊️ Kuroko - Mac App Store</div>
-                        
-                        <div style="background: #1a1b23; border-radius: 8px; padding: 12px; margin: 12px 0; border: 1px solid #333; text-align: center;">
-                            <img src="kuroko-screenshot.jpg" alt="Kuroko drawing annotations over a live demo on a Mac" style="width: 100%; border-radius: 6px; max-height: 200px; object-fit: cover; object-position: top;">
+                        <div class="cover-frame">
+                            <img src="kuroko-screenshot.jpg" alt="Kuroko drawing annotations over a live demo on a Mac" class="cover-image" width="1200" height="780">
                         </div>
-                        
-                        <p style="font-size: 14px; margin: 12px 0;">Mac menu bar app for live software demos: draw on screen, mirror an iPhone, and keep a script and timer only the presenter can see. Published on the Mac App Store.</p>
-                        
+                        <div class="project-title">Kuroko</div>
+                        <p class="project-desc">Mac menu bar app for live software demos: draw on screen, mirror an iPhone, and keep a script and timer only the presenter can see. On the Mac App Store.</p>
                         <div class="tech-tags">
                             <span class="tech-tag">Swift</span>
                             <span class="tech-tag">SwiftUI</span>
                             <span class="tech-tag">Mac App Store</span>
                         </div>
-                        <a href="https://apps.apple.com/app/id6821941455" class="project-link" target="_blank">🔗 View on the App Store</a>
+                        <a href="https://apps.apple.com/app/id6821941455" class="project-link" target="_blank" rel="noopener">View on the App Store</a>
                     </div>
-                    
                     <div class="project-showcase">
-                        <div class="project-title">🎮 AI Power-Up Protocol - Training Platform</div>
-                        
-                        <div style="background: #1a1b23; border-radius: 8px; padding: 12px; margin: 12px 0; border: 1px solid #333; text-align: center;">
-                            <img src="ai-powerup-screenshot.jpg" alt="AI Power-Up Protocol - Training Platform Screenshot" style="width: 100%; border-radius: 6px; max-height: 200px; object-fit: cover; object-position: top;">
+                        <div class="cover-frame">
+                            <img src="ai-powerup-screenshot.jpg" alt="The AI Power-Up Protocol start screen, showing its training levels" class="cover-image" width="1200" height="750">
                         </div>
-                        
-                        <p style="font-size: 14px; margin: 12px 0;">Gamified AI training system using Google's TCREI framework for enterprise sales teams. Features roleplay simulations and skill progression tracking.</p>
-                        
+                        <div class="project-title">AI Power-Up Protocol</div>
+                        <p class="project-desc">Gamified AI training I built for my solution advisors and ran at our annual offsite. Four levels, one HTML file, no backend. The team rated it their favourite session.</p>
                         <div class="tech-tags">
-                            <span class="tech-tag">AI Integration</span>
-                            <span class="tech-tag">TCREI Framework</span>
-                            <span class="tech-tag">Gamification</span>
+                            <span class="tech-tag">HTML</span>
+                            <span class="tech-tag">Claude</span>
+                            <span class="tech-tag">Team enablement</span>
                         </div>
-                        <a href="https://joshieisking.github.io/ai_powerup/" class="project-link" target="_blank">🔗 Try Interactive Training</a>
+                        <a href="https://joshieisking.github.io/ai_powerup/" class="project-link" target="_blank" rel="noopener">Try the training</a>
                     </div>
-                
                 </div>
-                
-                <p>One is a shipped product people pay for; the other is a training he ran for his own team. More of what he's built is at <a href="https://joshuaooi.com/projects" target="_blank" class="project-link">joshuaooi.com/projects</a>.</p>
-                
-                <h3 style="margin-top: 24px;">🔬 Multi-Modal AI Experimentation</h3>
-                
-                <p>Joshua experiments across all AI modalities:</p>
-                <ul>
-                    <li><strong>Text/Language:</strong> ChatGPT, Claude, Perplexity, Gemini</li>
-                    <li><strong>Audio:</strong> ElevenLabs (voice synthesis)</li>
-                    <li><strong>Video:</strong> Hedra, Flow (AI video generation)</li>
-                </ul>
-                
-                <hr style="border: none; border-top: 1px solid #4a4a4a; margin: 20px 0;">
-                
-                <p>This mix of shipping real software and experimenting across tools shows someone who understands AI implementation beyond just theory.</p>`
+                <p>Also Congee, a Mac app that records and transcribes meetings on-device with Whisper (<a href="https://getcongee.com" target="_blank" rel="noopener">getcongee.com</a>). The rest is at <a href="https://joshuaooi.com/projects" target="_blank" rel="noopener">joshuaooi.com/projects</a>.</p>
+                <p>Building is how I keep my advice honest. When a customer asks what AI can really do, I've usually hit the walls myself already.</p>`
             },
             {
                 id: 'enterprise-achievements',
-                text: 'What are his enterprise software achievements?',
-                response: `<h3>🏢 Enterprise Transformation Leader</h3>
-                
-                <p><strong>🏥 Singapore Healthcare Transformation:</strong> Led presales for ALL THREE Singapore public healthcare clusters (NUHS, NHG, SingHealth) adopting SAP SuccessFactors - 50,000+ employees across Singapore's entire public health system.</p>
-                
-                <p><strong>🌟 Enterprise Client Wins:</strong> Harvey Norman, KMD Brands, UOB, LG Korea, Sime Darby Property across complex 12-18 month enterprise cycles. SAP Winner's Circle 2019 recognition.</p>
-                
-                <p><strong>🚀 Asia Market Pioneer:</strong> Built Dayforce's Asian presence from zero, securing first enterprise transformations in education (United World College, Harrow International) and manufacturing (Filtrona) sectors.</p>
-                
-                <p><strong>👥 Team Builder:</strong> Grew the function from a team of one to four solution advisors across Singapore, Malaysia, Japan and India. Every one of them hit target in both FY25 and FY26.</p>`
+                text: 'What enterprise deals have you worked on?',
+                response: `<h3>Enterprise deals</h3>
+                <p><strong>Singapore public healthcare.</strong> At SAP SuccessFactors I led pre-sales for all three of Singapore's public healthcare clusters (NUHS, NHG and SingHealth): more than 50,000 employees across the public health system.</p>
+                <p><strong>Other customers.</strong> Harvey Norman, KMD Brands, UOB, LG Korea and Sime Darby Property, mostly on 12 to 18 month enterprise cycles. SAP Winners Circle in 2019.</p>
+                <p><strong>Dayforce in Asia.</strong> The region's first enterprise wins, in education (United World College, Harrow International) and manufacturing (Filtrona).</p>`
+            },
+            {
+                id: 'team',
+                text: 'How did you build the Asia team?',
+                response: `<h3>Building the Asia team</h3>
+                <p>I joined Dayforce in September 2021 as Asia's first pre-sales hire. There were no playbooks, demo assets or regional positioning yet, so I built them while running the deals myself.</p>
+                <p>The team is now four solution advisors across Singapore, Malaysia, Japan and India. Every one of them hit target in both FY25 and FY26. I was promoted to Senior Manager in 2023 and to Director in October 2025.</p>
+                <p>Most of my time now goes on coaching, strategic accounts, and working out how AI should change the craft of pre-sales.</p>`
             },
             {
                 id: 'asian-market-experience',
-                text: 'How does his Asian market experience benefit an AI company?',
-                response: `<h3>🌏 Asia-Pacific Market Advantage</h3>
-
-                <p><strong>🌍 Regional Coverage:</strong> Manages teams across Malaysia, Singapore, India, and Japan, with deal experience spanning Philippines, Thailand, Vietnam, and South Korea. Language capabilities in English, Malay, and conversational Chinese.</p>
-
-                <p><strong>🤝 Cultural Bridge-Builder:</strong> Understands relationship-driven sales essential in Asian markets - from direct customer texting (common in Asia) to local business practices and decision-making processes that can't be learned overnight.</p>
-
-                <p><strong>⏰ Perfect Timing for an AI Company:</strong> Enterprise AI adoption accelerating across these markets while regulatory frameworks develop and local competition emerges. Built coaching frameworks that work across different cultures and languages.</p>`
+                text: 'What do you know about selling in Asia?',
+                response: `<h3>Selling in Asia</h3>
+                <p>Beyond the four markets my team covers, I've worked deals in the Philippines, Thailand, Vietnam and South Korea. I speak English and Malay, and conversational Chinese.</p>
+                <p>Enterprise buying here runs on relationships, and how decisions get made changes from one market to the next. I coach the team to adapt the story for each market rather than translate one playbook four ways.</p>
+                <p>Enterprise AI adoption across these markets is still early, and the rules are still being written. That's where I'd like to be working.</p>`
             },
             {
-                id: 'what-makes-different',
-                text: 'What makes him different from other Solutions Engineers?',
-                response: `<h3>🎯 Three Rare Combinations Most Solutions Engineers Don't Have</h3>
-
-                <p><strong>🚀 Startup Builder + Enterprise Credibility:</strong><br>
-                Most Solutions Engineers come from either startup OR enterprise backgrounds. Joshua has both - co-founded a startup (raised $100K) AND closed multi-million dollar enterprise deals. He understands scrappy innovation AND enterprise decision-making.</p>
-
-                <p><strong>🌏 Deep Asia-Pacific Leadership:</strong><br>
-                Manages teams across Singapore, Malaysia, India, and Japan, with deal experience spanning Philippines, Thailand, Vietnam, and South Korea. This cultural fluency and market knowledge takes years to develop - you can't hire it overnight.</p>
-
-                <p><strong>🤖 AI Practitioner, Not Just Presenter:</strong><br>
-                He doesn't just demo AI - he builds it. Created AI-powered training platforms and full-stack applications before it was trendy. Shows enterprise customers what's actually possible, not just what's promised.</p>
-
-                <hr style="border: none; border-top: 1px solid #4a4a4a; margin: 20px 0;">
-
-                <p><strong>Bottom Line:</strong> He represents an AI company's ideal customer success story - someone who enhanced enterprise software expertise with practical AI innovation to drive regional transformation. Perfect for building an AI company's Asian enterprise presence from the ground up.</p>`
+                id: 'manager-to-ic',
+                text: 'Why go from Director back to hands-on work?',
+                response: `<h3>Why hands-on again</h3>
+                <p>Most of my best work has been close to the customer. I co-founded a startup in 2013, and at Dayforce I ran the deals myself before there was a team.</p>
+                <p>I've spent four years building and coaching that team, and I'm proud of it. What I want next is to be hands-on again, in front of customers, while enterprises work out what AI is actually for.</p>`
+            },
+            {
+                id: 'contact',
+                text: 'How do I reach you?',
+                response: `<h3>Get in touch</h3>
+                <p>Email me at <a href="mailto:joshua@joshuaooi.com">joshua@joshuaooi.com</a>, or find me on <a href="https://www.linkedin.com/in/joshuaooi/" target="_blank" rel="noopener">LinkedIn</a>. More of my work is at <a href="https://joshuaooi.com" target="_blank" rel="noopener">joshuaooi.com</a>.</p>`
             }
         ];
 
-        // Updated conversation flows for 5 questions - ensuring logical progression
-        const questionFlows = {
-            initial: ['manager-to-ic', 'ai-experience', 'enterprise-achievements'],
-            'manager-to-ic': ['what-makes-different', 'asian-market-experience', 'ai-experience'],
-            'ai-experience': ['enterprise-achievements', 'what-makes-different', 'manager-to-ic'],
-            'enterprise-achievements': ['asian-market-experience', 'manager-to-ic', 'what-makes-different'],
-            'asian-market-experience': ['what-makes-different', 'manager-to-ic', 'enterprise-achievements'],
-            'what-makes-different': ['asian-market-experience', 'ai-experience', 'enterprise-achievements']
-        };
+        // Reply for the free-text box: answers are pre-written, so point people to the suggested questions
+        const freeTextReply = `<p>I only have answers to the questions above the text box. For anything else, email me at <a href="mailto:joshua@joshuaooi.com">joshua@joshuaooi.com</a>.</p>`;
+        const freeTextReplyDone = freeTextReply;
+
+        // Every unasked question is always offered, in this order
+        const questionOrder = ['ai-experience', 'enterprise-achievements', 'team', 'asian-market-experience', 'manager-to-ic', 'contact'];
+
+        // Short chip labels; the full question still appears in the conversation
+        const chipLabels = {
+            'ai-experience': 'What have you built with AI?',
+            'enterprise-achievements': 'Enterprise deals',
+            'team': 'Building the Asia team',
+            'asian-market-experience': 'Selling in Asia',
+            'manager-to-ic': 'Why hands-on again?',
+            'contact': 'Get in touch'
+        }
 
         let askedQuestions = new Set();
-        let currentFlow = 'initial';
+        let busy = true; // true while a reply is on its way
+
+        const chat = document.getElementById('chatMessages');
+        const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+        const scrollBehavior = () => (reduceMotion.matches ? 'auto' : 'smooth');
+
+        function escapeHTML(text) {
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
 
         function addMessage(type, content, delay = 0) {
             setTimeout(() => {
                 const messageDiv = document.createElement('div');
                 messageDiv.className = `message ${type}`;
-                
+
                 if (type === 'user') {
-                    messageDiv.innerHTML = `
-                        <div class="message-bubble">
-                            ${content}
-                        </div>
-                    `;
+                    messageDiv.innerHTML = `<div class="message-bubble">${content.trim()}</div>`;
                 } else {
                     messageDiv.innerHTML = `
+                        <span class="label speaker">Ask Josh</span>
                         <div class="message-content">
                             ${content}
                         </div>
                     `;
                 }
-                
-                document.getElementById('chatMessages').appendChild(messageDiv);
-                messageDiv.scrollIntoView({ behavior: 'smooth' });
+
+                chat.appendChild(messageDiv);
+
+                // Answers scroll so the question and the start of the answer are in view
+                let target = messageDiv;
+                if (type === 'assistant') {
+                    while (target.previousElementSibling && target.previousElementSibling.classList.contains('user')) {
+                        target = target.previousElementSibling;
+                    }
+                }
+                target.scrollIntoView({ behavior: scrollBehavior(), block: type === 'assistant' ? 'start' : 'nearest' });
             }, delay);
         }
 
@@ -706,18 +816,16 @@
             typingDiv.className = 'typing-indicator';
             typingDiv.id = 'typingIndicator';
             typingDiv.innerHTML = `
-                <div class="message-content">
-                    <div class="typing-dots">
-                        <div class="typing-dot"></div>
-                        <div class="typing-dot"></div>
-                        <div class="typing-dot"></div>
-                    </div>
+                <span class="sr-only">Ask Josh is typing</span>
+                <div class="typing-dots" aria-hidden="true">
+                    <div class="typing-dot"></div>
+                    <div class="typing-dot"></div>
+                    <div class="typing-dot"></div>
                 </div>
             `;
-            typingDiv.style.display = 'block';
-            
-            document.getElementById('chatMessages').appendChild(typingDiv);
-            typingDiv.scrollIntoView({ behavior: 'smooth' });
+
+            chat.appendChild(typingDiv);
+            typingDiv.scrollIntoView({ behavior: scrollBehavior(), block: 'nearest' });
         }
 
         function hideTypingIndicator() {
@@ -728,94 +836,106 @@
         }
 
         function getAvailableQuestions() {
-            const flowQuestions = questionFlows[currentFlow] || [];
-            return flowQuestions
-                .filter(questionId => !askedQuestions.has(questionId))
-                .slice(0, 3) // Always show max 3 questions
-                .map(questionId => questions.find(q => q.id === questionId))
-                .filter(q => q); // Remove any undefined questions
+            return questionOrder
+                .filter(id => !askedQuestions.has(id))
+                .map(id => questions.find(q => q.id === id))
+                .filter(q => q);
+        }
+
+        const questionList = document.getElementById('questionList');
+
+        function setQuestionsEnabled(enabled) {
+            questionList.querySelectorAll('.question-btn').forEach(btn => { btn.disabled = !enabled; });
         }
 
         function showQuestionButtons() {
             const availableQuestions = getAvailableQuestions();
-            
             if (availableQuestions.length === 0) {
-                return; // No more questions to show
+                questionList.innerHTML = `<span class="done">That's everything. <a href="mailto:joshua@joshuaooi.com">Email me</a> or see <a href="https://joshuaooi.com">joshuaooi.com</a>.</span>`;
+                return;
             }
-            
-            // Remove any existing question buttons
-            const existingButtons = document.getElementById('questionButtons');
-            if (existingButtons) {
-                existingButtons.remove();
-            }
-            
-            const buttonsContainer = document.createElement('div');
-            buttonsContainer.className = 'question-buttons';
-            buttonsContainer.id = 'questionButtons';
-            
-            buttonsContainer.innerHTML = availableQuestions.map(q => 
-                `<button class="question-btn" onclick="askQuestion('${q.id}')">${q.text}</button>`
+            questionList.innerHTML = availableQuestions.map(q =>
+                `<button type="button" class="question-btn" data-question="${q.id}">${chipLabels[q.id] || q.text}</button>`
             ).join('');
-            
-            document.getElementById('chatMessages').appendChild(buttonsContainer);
-            buttonsContainer.scrollIntoView({ behavior: 'smooth' });
+            questionList.scrollLeft = 0;
+            questionList.querySelectorAll('.question-btn').forEach(btn => {
+                btn.addEventListener('click', () => askQuestion(btn.dataset.question));
+            });
+            setQuestionsEnabled(!busy);
+        }
+
+        function reply(content, typingDelay = 500, answerDelay = 2000) {
+            busy = true;
+            setQuestionsEnabled(false);
+
+            // Show typing indicator
+            setTimeout(() => {
+                showTypingIndicator();
+            }, typingDelay);
+
+            // Add AI response
+            setTimeout(() => {
+                hideTypingIndicator();
+                addMessage('assistant', content);
+
+                // Show next set of question buttons
+                setTimeout(() => {
+                    busy = false;
+                    showQuestionButtons();
+                }, 1000);
+            }, answerDelay);
         }
 
         function askQuestion(questionId) {
             const question = questions.find(q => q.id === questionId);
-            if (!question) return;
-            
-            // Hide question buttons
-            const buttonsContainer = document.getElementById('questionButtons');
-            if (buttonsContainer) {
-                buttonsContainer.remove();
-            }
-            
-            // Mark question as asked and update flow
+            if (!question || busy) return;
+
             askedQuestions.add(questionId);
-            currentFlow = questionId;
-            
+            showQuestionButtons();
+
             // Add user question
             addMessage('user', question.text);
-            
-            // Show typing indicator
-            setTimeout(() => {
-                showTypingIndicator();
-            }, 500);
-            
-            // Add AI response
-            setTimeout(() => {
-                hideTypingIndicator();
-                addMessage('assistant', question.response);
-                
-                // Show next set of question buttons
-                setTimeout(() => {
-                    showQuestionButtons();
-                }, 1000);
-            }, 2000);
+            reply(question.response);
         }
+
+        // Free-text box: answers are scripted, so reply honestly and point to the suggestions
+        const composer = document.getElementById('composer');
+        const chatInput = document.getElementById('chatInput');
+        const sendBtn = document.getElementById('sendBtn');
+
+        function resizeInput() {
+            chatInput.style.height = 'auto';
+            chatInput.style.height = Math.min(chatInput.scrollHeight, 144) + 'px';
+            sendBtn.disabled = chatInput.value.trim() === '';
+        }
+
+        chatInput.addEventListener('input', resizeInput);
+
+        chatInput.addEventListener('keydown', (event) => {
+            if (event.key === 'Enter' && !event.shiftKey && !event.isComposing) {
+                event.preventDefault();
+                composer.requestSubmit();
+            }
+        });
+
+        composer.addEventListener('submit', (event) => {
+            event.preventDefault();
+            const text = chatInput.value.trim();
+            if (!text || busy) return;
+
+            addMessage('user', escapeHTML(text));
+            chatInput.value = '';
+            resizeInput();
+
+            const remaining = getAvailableQuestions().length > 0;
+            reply(remaining ? freeTextReply : freeTextReplyDone, 400, 1400);
+        });
 
         // Initialize the conversation
         function initConversation() {
-            // Add PDF attachment first
-            addMessage('user', initialMessages[0].content, 500);
-            
-            // Add user question
-            addMessage('user', initialMessages[1].content, 1000);
-            
-            setTimeout(() => {
-                showTypingIndicator();
-            }, 2000);
-            
-            setTimeout(() => {
-                hideTypingIndicator();
-                addMessage('assistant', initialMessages[2].content);
-                
-                // Show initial question buttons after initial conversation
-                setTimeout(() => {
-                    showQuestionButtons();
-                }, 1000);
-            }, 4500);
+            showQuestionButtons(); // visible (but disabled) while the opening types out
+            addMessage('user', initialMessages[0].content, 600);
+            reply(initialMessages[1].content, 1400, 3200);
         }
 
         // Start the conversation when page loads
